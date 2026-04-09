@@ -1,0 +1,107 @@
+body{
+    margin: 0;
+    margin-top: 15%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(10, 236, 221);
+    font-family: sans-serif;
+}
+
+.list li .fa-pen-to-square{
+    color: #2563eb;
+    position: absolute;
+    right: 60px;
+    top: 30%;
+    cursor: pointer;
+}
+
+.container{
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.h1class{
+    text-align: center;
+    margin: 0;
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.search{
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px;
+    border: none;
+    outline: none;
+    background-color: white;
+    font-size: 20px;
+}
+
+.form{
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    width: 100%;
+    background-color: rgb(10, 236, 202);
+    border-radius: 10px;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.form-title{
+    margin: 0 0 15px 0;
+    text-align: center;
+    color: #1a002f;
+    font-size: 22px;
+}
+
+.input{
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    font-family: sans-serif;
+}
+
+.list{
+    padding: 0;
+    margin: 15px 0 0 0;
+}
+
+.list li{
+    list-style-type: none;
+    padding: 15px;
+    font-family: cursive;
+    border-top: 1px dotted black;
+    position: relative;
+    background-color: rgba(255,255,255,0.5);
+}
+
+.list li .fa-trash-can{
+    color: red;
+    position: absolute;
+    right: 10px;
+    top: 30%;
+    cursor: pointer;
+}
+
+.list li .fa-circle-check{
+    color: green;
+    position: absolute;
+    right: 35px;
+    top: 30%;
+    cursor: pointer;
+}
+
+.list li.secildi{
+    color: darkgray;
+    text-decoration: line-through;
+}
+
+.list li.secildi .fa-circle-check{
+    color: darkgray;
+}
