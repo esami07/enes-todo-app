@@ -3,43 +3,40 @@ const input = document.querySelector(".input");
 const list = document.querySelector(".list");
 const search = document.querySelector(".search");
 
-let listArray = JSON.parse(localStorage.getItem("listArray")) || [];
+const API_URL = "http://localhost:8080/api/v1";
+let token = "";
 
-listeyiGoster();
+async function loginOl() {
+  const response = await fetch(`${API_URL}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      username: "admin",
+      password: "123456"
+    })
+  });
 
-form.addEventListener("submit", function (event) {
-  event.preventDefault();
-  gorevEkle();
-});
-
-search.addEventListener("input", function () {
-  filtrele();
-});
-
-function gorevEkle() {
-  if (input.value.trim() === "") {
-    return;
-  }
-
-  const yeniGorev = {
-    text: input.value,
-    completed: false
-  };
-
-  listArray.push(yeniGorev);
-
-  localStorageKaydet();
-  listeyiGoster();
-
-  input.value = "";
+  const data = await response.json();
+  token = data.token;
 }
 
-function listeyiGoster() {
+async function listeyiGoster() {
   list.innerHTML = "";
 
-  listArray.forEach(function (gorev, index) {
+  const response = await fetch(`${API_URL}/todos`, {
+    method: "GET",
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  const listArray = await response.json();
+
+  listArray.forEach(function (gorev) {
     const li = document.createElement("li");
-    li.innerText = gorev.text;
+    li.innerText = gorev.title;
 
     if (gorev.completed === true) {
       li.classList.add("secildi");
@@ -59,30 +56,76 @@ function listeyiGoster() {
     li.appendChild(trashIcon);
     list.appendChild(li);
 
-    checkIcon.addEventListener("click", function () {
-      listArray[index].completed = !listArray[index].completed;
-      localStorageKaydet();
+    checkIcon.addEventListener("click", async function () {
+      await fetch(`${API_URL}/todos/${gorev.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          title: gorev.title,
+          completed: !gorev.completed
+        })
+      });
+
       listeyiGoster();
     });
 
-    editIcon.addEventListener("click", function () {
-      const yeniMetin = prompt("Görevi düzenleyin:", listArray[index].text);
+    editIcon.addEventListener("click", async function () {
+      const yeniMetin = prompt("Görevi düzenleyin:", gorev.title);
 
       if (yeniMetin !== null && yeniMetin.trim() !== "") {
-        listArray[index].text = yeniMetin.trim();
-        localStorageKaydet();
+        await fetch(`${API_URL}/todos/${gorev.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            title: yeniMetin.trim(),
+            completed: gorev.completed
+          })
+        });
+
         listeyiGoster();
       }
     });
 
-    trashIcon.addEventListener("click", function () {
-      listArray.splice(index, 1);
-      localStorageKaydet();
+    trashIcon.addEventListener("click", async function () {
+      await fetch(`${API_URL}/todos/${gorev.id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+
       listeyiGoster();
     });
   });
 
   filtrele();
+}
+
+async function gorevEkle() {
+  if (input.value.trim() === "") {
+    return;
+  }
+
+  await fetch(`${API_URL}/todos`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      title: input.value.trim(),
+      completed: false
+    })
+  });
+
+  input.value = "";
+  listeyiGoster();
 }
 
 function filtrele() {
@@ -100,6 +143,18 @@ function filtrele() {
   });
 }
 
-function localStorageKaydet() {
-  localStorage.setItem("listArray", JSON.stringify(listArray));
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  gorevEkle();
+});
+
+search.addEventListener("input", function () {
+  filtrele();
+});
+
+async function baslat() {
+  await loginOl();
+  await listeyiGoster();
 }
+
+baslat();

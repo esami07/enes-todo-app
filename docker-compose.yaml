@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: yavuzlar_todo_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: todo_user
+      POSTGRES_PASSWORD: todo_pass
+      POSTGRES_DB: todo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: dev.backend.Dockerfile
+    container_name: yavuzlar_todo_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: .
+      dockerfile: dev.frontend.Dockerfile
+    container_name: yavuzlar_todo_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
